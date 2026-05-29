@@ -30,8 +30,9 @@ tempfile = "3.2.0"
 tokio-test = "0.4.2"
 iai = "0.1.1"
 criterion = "0.4.0"
-# we use joinset in our tests
-tokio = "1.21.2"
+# we use joinset in our tests; "full" adds io-util (AsyncReadExt/WriteExt) +
+# macros for the poll_compat echo test.
+tokio = { version = "1.21.2", features = ["full"] }
 nix = "0.26.1"
 
 [package.metadata.docs.rs]

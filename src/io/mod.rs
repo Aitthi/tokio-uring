@@ -63,3 +63,7 @@ mod writev;
 
 mod writev_all;
 pub(crate) use writev_all::writev_at_all;
+
+// AsyncRead/AsyncWrite bridge for WebSocket on the uring runtime (brust tier-1).
+pub(crate) mod poll_compat;
+pub use poll_compat::PollIo;

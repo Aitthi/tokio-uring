@@ -71,6 +71,13 @@ impl TcpStream {
         Self { inner }
     }
 
+    /// Consume the stream into a tokio `AsyncRead + AsyncWrite + Unpin` view,
+    /// for adapters (e.g. `tokio-tungstenite`) that need readiness-based IO.
+    /// Bridges completion IO via [`crate::PollIo`]. Single-thread (uring runtime).
+    pub fn into_poll_io(self) -> crate::PollIo {
+        crate::PollIo::new(self.inner.fd.clone())
+    }
+
     /// Read some data from the stream into the buffer.
     ///
     /// Returns the original buffer and quantity of data read.
