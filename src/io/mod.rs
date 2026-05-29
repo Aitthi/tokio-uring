@@ -41,6 +41,8 @@ pub(crate) use shared_fd::SharedFd;
 mod socket;
 pub(crate) use socket::Socket;
 
+// glibc-only: the Statx op uses `libc::statx` (absent in musl libc). See fs/mod.rs.
+#[cfg(target_env = "gnu")]
 mod statx;
 
 mod symlink;
@@ -48,6 +50,9 @@ mod symlink;
 mod unlink_at;
 
 mod util;
+// Only `fs::statx` consumes this re-export (other path ops use `super::util::cstr`
+// directly), and statx is glibc-only — gate to avoid an unused-import warning on musl.
+#[cfg(target_env = "gnu")]
 pub(crate) use util::cstr;
 
 pub(crate) mod write;

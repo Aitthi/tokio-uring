@@ -187,7 +187,11 @@ mod fs_imp {
 
 // Returns true if the path represents a directory.
 //
-// Uses one asynchronous uring call to determine this.
+// glibc: one asynchronous uring statx call. musl: `libc::statx`/`STATX_*` are
+// absent in musl's libc bindings, so fall back to a blocking std metadata check
+// (create_dir_all is a cold path; brust never calls it). Keeps create_dir_all
+// usable on musl without the statx op. — Aitthi/tokio-uring brust-0.5
+#[cfg(target_env = "gnu")]
 async fn is_dir<P: AsRef<Path>>(path: P) -> bool {
     let mut builder = crate::fs::StatxBuilder::new();
     if builder.mask(libc::STATX_TYPE).pathname(path).is_err() {
@@ -199,4 +203,11 @@ async fn is_dir<P: AsRef<Path>>(path: P) -> bool {
         Ok(statx) => (u32::from(statx.stx_mode) & libc::S_IFMT) == libc::S_IFDIR,
         Err(_) => false,
     }
+}
+
+#[cfg(not(target_env = "gnu"))]
+async fn is_dir<P: AsRef<Path>>(path: P) -> bool {
+    std::fs::metadata(path.as_ref())
+        .map(|m| m.is_dir())
+        .unwrap_or(false)
 }
